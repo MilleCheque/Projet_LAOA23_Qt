@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="${project.version}">
+  <help_text>// Uncomment the following line to change the fontsize and font:
+fontsize=10
+// fontfamily=SansSerif //possible: SansSerif,Serif,Monospaced
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////
+// Welcome to UMLet!
+//
+// Double-click on elements to add them to the diagram, or to copy them
+// Edit elements by modifying the text in this panel
+// Hold Ctrl to select multiple elements
+// Use Ctrl+mouse to select via lasso
+//
+// Use +/- or Ctrl+mouse wheel to zoom
+// Drag a whole relation at its central square icon
+//
+// Press Ctrl+C to copy the whole diagram to the system clipboard (then just paste it to, eg, Word)
+// Edit the files in the "palettes" directory to create your own element palettes
+//
+// Select "Custom Elements &gt; New..." to create new element types
+//////////////////////////////////////////////////////////////////////////////////////////////
+
+
+// This text will be stored with each diagram;  use it for notes.</help_text>
+  <zoom_level>6</zoom_level>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>60</x>
+      <y>96</y>
+      <w>276</w>
+      <h>42</h>
+    </coordinates>
+    <panel_attributes>/QAbstractItemModel/
+{classe Qt}
+--
+bg=#EEEEEE</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>732</x>
+      <y>48</y>
+      <w>240</w>
+      <h>78</h>
+    </coordinates>
+    <panel_attributes>/Noeud/
+{abstract}
+--
++parent(): Noeud*
++/nbEnfants(): int/
++/enfant(i: int): Noeud*/
+bg=#EEEEEE</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>60</x>
+      <y>264</y>
+      <w>276</w>
+      <h>156</h>
+    </coordinates>
+    <panel_attributes>Hotel
+--
+-nom: QString
+--
++index(), parent(), rowCount(), columnCount()
++data(), setData(), flags(), headerData()
++ajouterEspace(e: Espace*): bool
++ajouterClient(c: Client*): bool
++supprimerClient(c: Client*): bool
++ajouterReservation(e: Espace*, r: Reservation*): bool
++modifierReservation(r, arrivee, depart, nb): bool
++ajouterOption(r: Reservation*, o: Option*): bool
++supprimerElement(index: QModelIndex): bool
+«signal» erreur(message: QString)
+bg=#DAE8FC</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>408</x>
+      <y>264</y>
+      <w>252</w>
+      <h>114</h>
+    </coordinates>
+    <panel_attributes>/Espace/
+{abstract}
+--
+-nom: QString
+-prix: double
+--
+/+capacite(): int/
++accepteOptions(): bool
++estLibre(arrivee, depart, ignoree): bool
++peutAccueillir(arrivee, depart, nb, ignoree): bool
+bg=#FFF2CC</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>732</x>
+      <y>264</y>
+      <w>240</w>
+      <h>102</h>
+    </coordinates>
+    <panel_attributes>Reservation
+--
+-arrivee: QDate
+-depart: QDate
+-nbPersonnes: int
+--
++nbNuits(): int
++chevauche(arrivee: QDate, depart: QDate): bool
++montantTotal(): double
+bg=#DAE8FC</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>1092</x>
+      <y>264</y>
+      <w>216</w>
+      <h>72</h>
+    </coordinates>
+    <panel_attributes>/Option/
+{abstract}
+--
+#prix: double
+--
+/+montant(nbNuits: int, nbPers: int): double/
+bg=#D5E8D4</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>324</x>
+      <y>516</y>
+      <w>150</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>ChambreSimple
+--
+-bureau: bool
+--
++capacite(): 1
+bg=#FFF2CC</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>486</x>
+      <y>516</y>
+      <w>150</w>
+      <h>72</h>
+    </coordinates>
+    <panel_attributes>Suite
+--
+-capaciteMax: int
+-nbPieces: int
+--
++capacite(): int
+bg=#FFF2CC</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>648</x>
+      <y>516</y>
+      <w>186</w>
+      <h>84</h>
+    </coordinates>
+    <panel_attributes>PiecePrivatisable
+--
+-type: TypePiece
+-capaciteAccueil: int
+--
++capacite(): int
++accepteOptions(): false
+bg=#FFF2CC</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>906</x>
+      <y>516</y>
+      <w>198</w>
+      <h>54</h>
+    </coordinates>
+    <panel_attributes>PetitDejeuner
+--
++montant(nbNuits: int, nbPers: int): double
+{prix x pers. x nuits}
+bg=#D5E8D4</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>1116</x>
+      <y>516</y>
+      <w>198</w>
+      <h>54</h>
+    </coordinates>
+    <panel_attributes>Parking
+--
++montant(nbNuits: int, nbPers: int): double
+{prix x nuits}
+bg=#D5E8D4</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>1326</x>
+      <y>516</y>
+      <w>198</w>
+      <h>54</h>
+    </coordinates>
+    <panel_attributes>PiscinePrivee
+--
++montant(nbNuits: int, nbPers: int): double
+{prix x nuits}
+bg=#D5E8D4</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>1536</x>
+      <y>516</y>
+      <w>198</w>
+      <h>72</h>
+    </coordinates>
+    <panel_attributes>Navette
+--
+-nbTrajets: int
+--
++montant(nbNuits: int, nbPers: int): double
+{prix x nbTrajets}
+bg=#D5E8D4</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>60</x>
+      <y>516</y>
+      <w>216</w>
+      <h>96</h>
+    </coordinates>
+    <panel_attributes>Client
+--
+-nom: QString
+-prenom: QString
+-email: QString
+-telephone: QString
+--
++nomComplet(): QString
+bg=#DAE8FC</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLClass</id>
+    <coordinates>
+      <x>648</x>
+      <y>642</y>
+      <w>186</w>
+      <h>78</h>
+    </coordinates>
+    <panel_attributes>&lt;&lt;enumeration&gt;&gt;
+TypePiece
+--
+Piscine
+SalleDeFetes
+SalleDeReunion
+bg=#EEEEEE</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLNote</id>
+    <coordinates>
+      <x>348</x>
+      <y>48</y>
+      <w>336</w>
+      <h>96</h>
+    </coordinates>
+    <panel_attributes>Réservations
+- Chambres : à la nuit ; pièces privatisables : à la journée
+- Une journée le jour J : arrivee = J, depart = J+1
+- Pas de chevauchement ; nbPersonnes &lt;= capacite()
+- montantTotal() = nbNuits x prix + options
+- Options réservées aux chambres et aux suites
+- Un client ayant une réservation ne peut pas être supprimé</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>192</x>
+      <y>132</y>
+      <w>18</w>
+      <h>144</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;220.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>528</x>
+      <y>120</y>
+      <w>336</w>
+      <h>156</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>540.0;10.0;540.0;160.0;10.0;160.0;10.0;240.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>846</x>
+      <y>120</y>
+      <w>18</w>
+      <h>156</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;160.0;10.0;160.0;10.0;240.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>846</x>
+      <y>120</y>
+      <w>366</w>
+      <h>156</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;160.0;590.0;160.0;590.0;240.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>390</x>
+      <y>372</y>
+      <w>156</w>
+      <h>156</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>235.0;10.0;235.0;160.0;10.0;160.0;10.0;240.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>528</x>
+      <y>372</y>
+      <w>48</w>
+      <h>156</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;160.0;55.0;160.0;55.0;240.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>528</x>
+      <y>372</y>
+      <w>228</w>
+      <h>156</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;160.0;355.0;160.0;355.0;240.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>996</x>
+      <y>330</y>
+      <w>216</w>
+      <h>198</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>335.0;10.0;335.0;230.0;10.0;230.0;10.0;310.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1194</x>
+      <y>330</y>
+      <w>36</w>
+      <h>198</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;230.0;35.0;230.0;35.0;310.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1194</x>
+      <y>330</y>
+      <w>246</w>
+      <h>198</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;230.0;385.0;230.0;385.0;310.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1194</x>
+      <y>330</y>
+      <w>456</w>
+      <h>198</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;-</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;230.0;735.0;230.0;735.0;310.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>732</x>
+      <y>594</y>
+      <w>18</w>
+      <h>60</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;.</panel_attributes>
+    <additional_attributes>10.0;80.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>330</x>
+      <y>300</y>
+      <w>90</w>
+      <h>18</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;&lt;&lt;&lt;-
+m1=1
+m2=0..*</panel_attributes>
+    <additional_attributes>10.0;10.0;130.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>654</x>
+      <y>300</y>
+      <w>90</w>
+      <h>18</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;&lt;&lt;&lt;-
+m1=1
+m2=0..*</panel_attributes>
+    <additional_attributes>10.0;10.0;130.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>966</x>
+      <y>300</y>
+      <w>138</w>
+      <h>18</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;&lt;&lt;&lt;-
+m1=1
+m2=0..*</panel_attributes>
+    <additional_attributes>10.0;10.0;210.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>162</x>
+      <y>414</y>
+      <w>30</w>
+      <h>114</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;&lt;&lt;&lt;&lt;-
+m1=1
+m2=0..*</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;170.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>162</x>
+      <y>360</y>
+      <w>738</w>
+      <h>420</h>
+    </coordinates>
+    <panel_attributes>lt=&lt;-
+m1=1
+m2=0..*</panel_attributes>
+    <additional_attributes>10.0;420.0;10.0;680.0;1190.0;680.0;1190.0;10.0</additional_attributes>
+  </element>
+</diagram>
