@@ -1,13 +1,13 @@
 
-#ifndef CHAMBRE_H
-#define CHAMBRE_H
+#ifndef ESPACE_H
+#define ESPACE_H
 
 #include <QString>
 #include <QList>
 
 class Reservation;
 
-class Chambre
+class Espace
 {
 protected:
     int numero;
@@ -30,10 +30,10 @@ protected:
     QList<Reservation*> reservations;
 
 public:
-    Chambre();
-    Chambre(int numero, int taille, int etage);
+    Espace();
+    Espace(int numero, int taille, int etage);
 
-    virtual ~Chambre();
+    virtual ~Espace();
 
     // Getters
     int getNumero() const;
@@ -75,4 +75,4 @@ public:
     void supprimerReservation(Reservation* reservation);
 };
 
-#endif
+#endif //espca.ce
