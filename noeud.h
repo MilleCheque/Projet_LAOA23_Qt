@@ -20,6 +20,8 @@ class Noeud {
     virtual Noeud* enfant(int i) const = 0;
 
     virtual ~Noeud();
+
+    void setParent(Noeud*);
 };
 
 #endif // NOEUD_H

@@ -4,75 +4,48 @@
 
 #include <QString>
 #include <QList>
+#include <QDate>
+
+#include "noeud.h"
+
 
 class Reservation;
 
-class Espace
+/**
+ * @brief Classe abstraite Espace
+ *
+ * @author Hicham
+ */
+class Espace : public Noeud
 {
 protected:
-    int numero;
-    int taille;
-    int etage;
-
-    // Sanitaires
-    int nombreToilettes;
-    int nombreSallesBain;
-
-    // Utilitaires
-    bool chauffage;
-    bool laveVaisselle;
-    bool laveLinge;
-    bool microOnde;
-    bool plaqueCuisson;
-    bool climatisation;
-    bool piscinePrivee;
-
+    QString nom;
+    double prix;
     QList<Reservation*> reservations;
 
 public:
-    Espace();
-    Espace(int numero, int taille, int etage);
+    Espace(QString nom, double prix) : Noeud(nullptr), nom(nom), prix(prix) {}
+    int nbEnfants() const override;
+    Noeud* enfant(int) const override;
+    virtual int capacite() const = 0 ;
+    virtual bool accepteOptions() const;
+    virtual double prixSejour(int nbNuits) const;
+    virtual bool estLibre(const QDate &arrivee, const QDate &depart, const Reservation* ignoree = nullptr) const;
+    virtual bool peutAccueillir(const QDate &arrivee, const QDate &depart, int nbPersonnes, const Reservation* ignoree = nullptr) const;
 
-    virtual ~Espace();
+    void ajouterReservation(Reservation*);
+    void supprimerReservation(Reservation*);
 
     // Getters
-    int getNumero() const;
-    int getTaille() const;
-    int getEtage() const;
-
-    int getNombreToilettes() const;
-    int getNombreSallesBain() const;
-
-    bool getChauffage() const;
-    bool getLaveVaisselle() const;
-    bool getLaveLinge() const;
-    bool getMicroOnde() const;
-    bool getPlaqueCuisson() const;
-    bool getClimatisation() const;
-    bool getPiscinePrivee() const;
-
-    QList<Reservation*> getReservations() const;
-    int getNombreReservations() const;
+    QString getNom() const;
+    double getPrix() const;
+    QList<Reservation*>  getReservations() const;
 
     // Setters
-    void setNumero(int numero);
-    void setTaille(int taille);
-    void setEtage(int etage);
+    void setNom(QString);
+    void setPrix(double);
 
-    void setNombreToilettes(int nombre);
-    void setNombreSallesBain(int nombre);
 
-    void setChauffage(bool actif);
-    void setLaveVaisselle(bool actif);
-    void setLaveLinge(bool actif);
-    void setMicroOnde(bool actif);
-    void setPlaqueCuisson(bool actif);
-    void setClimatisation(bool actif);
-    void setPiscinePrivee(bool actif);
-
-    // Gestion des réservations
-    void ajouterReservation(Reservation* reservation);
-    void supprimerReservation(Reservation* reservation);
 };
 
-#endif //espca.ce
+#endif // ESPACE_H
