@@ -1,0 +1,423 @@
+% ============================================================================
+%  Rapport de projet -- Gestion hôtelière (LAOA23)
+%
+%  Compilation :   pdflatex rapport.tex   (deux fois, pour la table des matières)
+%  Aucun paquet exotique : tout est dans une installation TeX Live / MiKTeX
+%  standard (ou Overleaf : choisir pdfLaTeX comme compilateur).
+%  Les images sont dans le dossier figures/ (à garder à côté de ce fichier).
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% --- Encodage, langue, polices ------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{textcomp}
+
+% --- Mise en page -------------------------------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyvrb}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=bleu,urlcolor=bleu,citecolor=bleu]{hyperref}
+
+\definecolor{bleu}{HTML}{1F4E79}
+\definecolor{gris}{HTML}{F3F4F6}
+\definecolor{orange}{HTML}{C77700}
+\definecolor{vert}{HTML}{2E7D32}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\parskip}{5pt}
+
+% --- En-tête / pied de page ---------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Projet LAOA23 -- Gestion hôtelière}
+\fancyhead[R]{\small Rapport}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% --- Titres en bleu -------------------------------------------------------------
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{bleu}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{bleu}}{\thesubsection}{0.6em}{}
+
+% --- Raccourcis ---------------------------------------------------------------------
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\fleche}{$\rightarrow$}
+
+% Bloc de code (fancyvrb, accepte les accents en UTF-8)
+\fvset{fontsize=\footnotesize,frame=single,rulecolor=\color{gray!50},framesep=4pt,numbers=none}
+
+% Encadrés
+\newtcolorbox{remarque}[1][Remarque]{colback=blue!4,colframe=bleu,fonttitle=\bfseries,title=#1,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,breakable}
+\newtcolorbox{attention}[1][Attention]{colback=orange!8,colframe=orange,fonttitle=\bfseries,title=#1,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,breakable}
+
+% Figure à largeur donnée (fraction de la ligne) avec légende
+\newcommand{\capture}[3]{%
+  \begin{figure}[htbp]\centering
+    \fbox{\includegraphics[width=#2\linewidth]{figures/#1}}
+    \caption{#3}
+  \end{figure}}
+
+\begin{document}
+
+% =============================================================================
+%  Page de titre
+% =============================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{3.2cm}
+  {\Huge\bfseries\color{bleu} Gestion hôtelière\par}
+  \vspace{0.5cm}
+  {\Large Rapport de projet -- LAOA23\par}
+  {\large Application Qt (C++) \textperiodcentered{} interface française et anglaise\par}
+  \vspace{1.6cm}
+  {\large Auteurs : \textbf{Hicham}, \textbf{Daouda}\par}
+  \vspace{0.4cm}
+  {\large Décembre 2026\par}
+  \vfill
+  \vspace{1cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =============================================================================
+\section{Présentation}
+% =============================================================================
+L'application gère un hôtel : des \textbf{espaces} (chambres simples, suites, pièces privatisables), des
+\textbf{clients}, des \textbf{réservations} d'un espace par un client sur une période, et des \textbf{options}
+(petit-déjeuner, parking, piscine privée, navette) attachées aux réservations de chambres et de suites.
+Les données s'enregistrent et se rechargent en \textbf{JSON} ou en \textbf{XML}. L'interface existe en
+\textbf{français} et en \textbf{anglais}, avec changement de langue sans redémarrage.
+
+\textbf{Technologies :} C++17, Qt~6 Widgets, CMake. La documentation du code est produite par Doxygen
+(fichier \code{Doxyfile} fourni).
+
+Le code est organisé en trois couches : le \textbf{modèle} (classes métier et \code{Hotel}), la \textbf{persistance}
+(import et export) et l'\textbf{interface} (fenêtre principale et formulaires). La règle directrice est que
+\emph{l'interface ne décide de rien} : elle recueille la saisie et délègue toute validation à \code{Hotel}.
+
+% =============================================================================
+\section{Architecture}
+% =============================================================================
+La figure~\ref{fig:classes} montre les classes du projet. Flèche à triangle vide : héritage ; losange plein :
+possession (le propriétaire détruit ce qu'il possède) ; flèche pointillée : utilisation.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{figures/classes.png}
+  \caption{Graphe des classes : modèle, persistance, interface et langue.}
+  \label{fig:classes}
+\end{figure}
+
+\subsection{Rôle de chaque classe}
+
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}l X@{}}
+\toprule
+\textnormal{\textbf{Classe}} & \textbf{Rôle} \\
+\midrule
+Noeud & Classe de base de l'arbre : un parent, des enfants. Permet à \code{Hotel} de traiter de la même façon espaces, réservations et options. \\
+Espace (abstraite) & Nom, prix, liste de réservations. Décide si un créneau est libre et si un séjour est acceptable (\code{peutAccueillir}, \code{sejourMinimum}). \\
+ChambreSimple & Espace avec bureau et lit double (deux booléens). \\
+Suite & Capacité, pièces, chambres, atouts, supplément de service ; séjour minimum de 2~nuits. \\
+PiecePrivatisable & Pièce louée à la journée (piscine, salle des fêtes, salle de réunion) ; n'accepte pas d'options. \\
+Reservation & Lie un client à un espace sur $[\text{arrivée},\text{départ}[$ ; possède ses options ; calcule son montant. \\
+Option (abstraite) & Prix et calcul du montant ; sous-classes \code{PetitDejeuner}, \code{Parking}, \code{PiscinePrivee}, \code{Navette}. \\
+Client & Identifiant, nom, prénom, e-mail, téléphone. N'est pas dans l'arbre. \\
+Hotel & Modèle Qt (\code{QAbstractItemModel}) : possède espaces, clients et réservations, applique \emph{toutes} les règles métier et émet le signal \code{message} en cas de refus. \\
+Persistance & Ouverture et enregistrement JSON et XML ; vérification complète avant remplacement des données. \\
+FiltreHotel & Proxy de tri et de recherche (\code{QSortFilterProxyModel}) placé entre \code{Hotel} et l'arbre. \\
+DelegueEspace & Éditeurs de l'arbre : zone de texte bornée pour le nom, compteur pour le prix. \\
+Langue & Choix et changement de langue : installe le \code{QTranslator} anglais, mémorise le choix (\code{QSettings}). \\
+MainWindow, Dialog* & Fenêtre principale et formulaires (espace, client, réservation, option). Aucune règle métier. \\
+\bottomrule
+\end{tabularx}
+
+% =============================================================================
+\section{Choix de conception}
+% =============================================================================
+\begin{enumerate}
+  \item \textbf{Un arbre unique de n\oe{}uds.} \code{Hotel} est un seul modèle à trois niveaux
+    (Espace \fleche{} Réservation \fleche{} Option). Chaque \code{QModelIndex} porte un pointeur vers un \code{Noeud} ;
+    le comportement propre à chaque type vient du polymorphisme, pas de tests de type dans l'affichage.
+  \item \textbf{Propriété claire de la mémoire.} \code{Hotel} possède espaces, clients et réservations ; une
+    \code{Reservation} possède ses options. Si une méthode \code{ajouter\ldots} refuse l'objet, c'est l'appelant
+    qui le détruit (c'est écrit dans chaque en-tête).
+  \item \textbf{Période $[\text{arrivée},\text{départ}[$.} Un client peut arriver le jour où un autre part.
+    Une pièce privatisable se loue à la journée (J \fleche{} J+1).
+  \item \textbf{Import «~tout ou rien~».} Le fichier est lu dans des structures intermédiaires, puis rejoué
+    dans un hôtel temporaire avec les \emph{vraies} méthodes \code{ajouter\ldots} : les règles métier s'appliquent donc
+    aussi à l'import. Si tout passe, le contenu remplace celui de l'hôtel ; sinon l'hôtel actuel reste intact et le
+    message d'erreur nomme l'élément fautif. L'export passe par \code{QSaveFile} (écriture atomique : jamais de fichier
+    à moitié écrit).
+  \item \textbf{Tri et recherche par un proxy.} \code{FiltreHotel} garde une ligne si elle, un de ses ancêtres ou un de
+    ses descendants contient le texte. Le tri utilise \code{Qt::UserRole} (prix en nombre, dates en dates) et non le
+    texte affiché. La fenêtre convertit les index (\code{mapToSource} / \code{mapFromSource}) avant d'agir sur le modèle.
+  \item \textbf{Textes en français dans le code, traduits par Qt.} Tout texte visible est écrit en français dans
+    \code{tr("\ldots")} ; la traduction anglaise est un fichier \code{.ts} (section~\ref{sec:langues}).
+  \item \textbf{Compatibilité Qt.} Le projet exige Qt~$\geq$~6.4. Le script de déploiement de CMake n'est généré
+    qu'à partir de Qt~6.5 ; l'appel à l'API de filtrage de Qt~6.9 est protégé par un test de version ; le module
+    d'outils de traduction est facultatif (voir section~\ref{sec:langues}).
+\end{enumerate}
+
+% =============================================================================
+\section{Fonctionnalités}
+% =============================================================================
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.1cm} X@{}}
+\toprule
+Domaine & Ce que fait l'application \\
+\midrule
+Espaces & Ajout de chambres, suites et pièces privatisables (formulaire adapté au type) ; renommage et changement de prix directement dans l'arbre ; suppression (refusée si l'espace a des réservations). \\
+Clients & Ajout, \textbf{modification}, suppression (refusée si le client a des réservations) ; contrôle de saisie à la frappe. \\
+Réservations & Création, modification des dates et du nombre de personnes ; refus des chevauchements, des dépassements de capacité et des séjours trop courts. \\
+Options & Ajout de petit-déjeuner, parking, piscine privée, navette sur les chambres et suites ; montants calculés automatiquement. \\
+Arbre & Déplier / replier ; sélection multiple et suppression ; \textbf{recherche} instantanée ; \textbf{tri} par colonne (numérique et chronologique). \\
+Fichiers & Nouveau, Ouvrir, Enregistrer, Enregistrer sous, en JSON ou XML (choix par l'extension) ; fichiers d'exemple fournis ; titre de la fenêtre = fichier courant. \\
+Langues & Français et anglais, changement immédiat par le menu \emph{Langue}, choix mémorisé. \\
+Retour utilisateur & Refus affichés dans la barre d'état et en rouge dans les formulaires, qui restent ouverts. \\
+\bottomrule
+\end{tabularx}
+
+% =============================================================================
+\section{Guide utilisateur}
+% =============================================================================
+Au lancement, la fenêtre est vide. Le plus rapide pour découvrir l'application :
+\emph{Fichier} \fleche{} \emph{Ouvrir\ldots} (Ctrl+O), puis \code{exemples/hotel\_exemple.json}
+(6~espaces, 3~clients, 5~réservations).
+
+\capture{fr.png}{0.97}{Fenêtre principale avec l'exemple chargé (onglet «~Espaces et réservations~»).}
+
+\subsection{Menus, boutons et raccourcis}
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{\includegraphics[width=0.33\linewidth]{figures/r_menu.png}}\hspace{1.2cm}
+  \fbox{\includegraphics[width=0.33\linewidth]{figures/r_client_modif.png}}
+  \caption{À gauche : le menu \emph{Fichier}. À droite : le formulaire «~Modifier le client~».}
+\end{figure}
+
+\begin{tabularx}{\linewidth}{@{}>{\small}X >{\small}l >{\small}X@{}}
+\toprule
+\textbf{Menu / bouton} & \textbf{Raccourci} & \textbf{Effet} \\
+\midrule
+Fichier \fleche{} Nouvel hôtel vide & Ctrl+N & vide l'hôtel après confirmation \\
+Fichier \fleche{} Ouvrir\ldots & Ctrl+O & charge un fichier \code{.json} ou \code{.xml} \\
+Fichier \fleche{} Enregistrer & Ctrl+S & réécrit le fichier ouvert (demande un nom la première fois) \\
+Fichier \fleche{} Enregistrer sous\ldots & Ctrl+Maj+S & choisit le fichier et le format \\
+Fichier \fleche{} Charger des données de démonstration & -- & remplit un hôtel vide \\
+Fichier \fleche{} Quitter & Ctrl+Q & ferme l'application \\
+Langue \fleche{} Français / English & -- & change la langue immédiatement \\
+Nouvel espace\ldots & -- & ajoute une chambre, une suite ou une pièce \\
+Nouvelle réservation\ldots & -- & choisir espace, client, dates, personnes \\
+Modifier la réservation\ldots & double-clic & modifie les dates et le nombre de personnes \\
+Ajouter une option\ldots & -- & sur une réservation de chambre ou de suite \\
+Supprimer la sélection & Suppr & supprime les lignes sélectionnées \\
+Tout déplier / Tout replier & -- & ouvre ou ferme tout l'arbre \\
+Modifier le client\ldots & double-clic & rouvre la fiche du client sélectionné \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Rechercher et trier}
+Le champ au-dessus de l'arbre filtre en direct, sans tenir compte des majuscules, dans toutes les colonnes. Les
+lignes gardées apparaissent avec leur espace parent. Un clic sur l'en-tête d'une colonne trie (croissant,
+décroissant, puis ordre d'origine) : les prix se trient comme des nombres et les dates comme des dates.
+
+\capture{r_recherche.png}{0.9}{Recherche «~Dupont~» : seuls les espaces concernés sont affichés.}
+
+\subsection{Clients}
+\capture{r_clients.png}{0.9}{Onglet «~Clients~» : Nouveau, Modifier, Supprimer. Le double-clic sur une ligne modifie le client.}
+
+Les champs des formulaires sont contrôlés à la frappe (\code{QValidator}) : pas de chiffre dans un nom ou un prénom,
+pas d'espace dans l'identifiant ou l'e-mail, seulement des chiffres et \code{+ ( ) . -} dans le téléphone.
+
+\subsection{Formulaires}
+\begin{figure}[htbp]
+  \centering
+  \fbox{\includegraphics[width=0.43\linewidth]{figures/04_dialogue_espace_suite.png}}\hspace{0.8cm}
+  \fbox{\includegraphics[width=0.43\linewidth]{figures/06_dialogue_reservation_erreur.png}}
+  \caption{À gauche : nouvel espace (type Suite). À droite : une réservation refusée, le message reste dans le formulaire.}
+\end{figure}
+
+% =============================================================================
+\section{Langues : français et anglais}\label{sec:langues}
+% =============================================================================
+\subsection{Fonctionnement}
+\begin{enumerate}
+  \item Tous les textes visibles sont écrits \textbf{en français dans le code}, entourés de \code{tr("\ldots")} (ou
+    saisis dans Qt Designer pour \code{mainwindow.ui}). Il n'y a donc pas de fichier français : le français \emph{est} la langue source.
+  \item Le fichier \code{translations/Projet\_LAOA23\_Qt\_en.ts} contient les 243 textes avec leur traduction anglaise
+    (noms de contexte = noms de classes). Il s'édite avec \textbf{Qt Linguist}.
+  \item À la compilation, CMake (\code{qt\_add\_translations}) le transforme en \code{.qm} et l'\textbf{embarque dans
+    l'exécutable} : rien à installer ni à copier à côté du programme.
+  \item Au démarrage, \code{Langue::codeInitial()} choisit la langue : choix mémorisé s'il existe, sinon anglais si le
+    système est en anglais, français dans tous les autres cas.
+  \item Le menu \emph{Langue} appelle \code{Langue::appliquer()}, qui installe ou retire le \code{QTranslator}. Qt prévient
+    alors chaque fenêtre (évènement \code{LanguageChange}) ; \code{MainWindow} retraduit le \code{.ui}, les en-têtes
+    du tableau des clients, le titre, et demande à \code{Hotel} de rafraîchir tous les textes de l'arbre
+    (\code{Hotel::retraduire}). Les formulaires, créés à chaque ouverture, sont directement dans la bonne langue.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{\includegraphics[width=0.17\linewidth]{figures/en_langue.png}}\hspace{1cm}
+  \fbox{\includegraphics[width=0.30\linewidth]{figures/en_menu.png}}\hspace{1cm}
+  \fbox{\includegraphics[width=0.30\linewidth]{figures/en_dialog_espace.png}}
+  \caption{En anglais : le menu \emph{Language}, le menu \emph{File} et le formulaire «~New space~».}
+\end{figure}
+
+\capture{en.png}{0.97}{La même fenêtre après passage à l'anglais : textes, en-têtes, détails («~3 nights~»), montants («~1,278.00~\texteuro{}~»).}
+
+\subsection{Particularités}
+\begin{itemize}
+  \item \textbf{Pluriels} : «~3 nuit(s)~» devient «~3 nights~», «~1 night~» (formes plurielles \code{\%n} de Qt Linguist).
+  \item \textbf{Montants} : \code{1 278,00 €} en français, \code{1,278.00 €} en anglais (la locale est elle-même un texte traduit).
+  \item \textbf{Fichiers} : les fichiers JSON et XML sont identiques quelle que soit la langue de l'interface (les noms de
+    champs restent \code{nbPersonnes}, \code{arrivee}\ldots). Les données saisies (noms d'espaces, de clients) ne sont pas traduites.
+  \item \textbf{Textes de Qt} (boutons «~Oui~/~Non~», boîte de fichiers) : en français, on charge \code{qtbase\_fr} si elle est installée avec Qt.
+  \item \textbf{Repli sans erreur} : si le module Qt \emph{Linguist Tools} manque à la compilation, CMake affiche un
+    avertissement, l'application se compile en français seul et l'entrée «~English~» est grisée.
+\end{itemize}
+
+\subsection{Maintenir ou ajouter une traduction}
+\begin{Verbatim}
+# 1. après avoir changé des textes dans le code :
+cmake --build build --target update_translations
+# 2. ouvrir translations/Projet_LAOA23_Qt_en.ts avec Qt Linguist, traduire
+#    les entrées marquées "non terminé"
+# 3. recompiler : le .qm est régénéré et embarqué automatiquement
+\end{Verbatim}
+Pour une troisième langue : créer un \code{.ts} avec \code{lupdate}, l'ajouter à \code{TS\_FILES} dans \code{CMakeLists.txt}
+et ajouter une entrée au menu \emph{Langue} (\code{mainwindow.ui}, \code{Langue::appliquer}).
+
+% =============================================================================
+\section{Formats de fichiers}
+% =============================================================================
+JSON et XML décrivent la même structure : hôtel \fleche{} clients, espaces \fleche{} réservations \fleche{} options.
+Les dates sont au format \code{aaaa-mm-jj}. La description complète est dans \code{include/persistance.h} ;
+deux fichiers d'exemple sont dans \code{exemples/}.
+
+\begin{Verbatim}
+{
+  "format": "laoa23-hotel", "version": 1, "nom": "Hôtel LAOA23",
+  "clients": [ { "id": "C001", "nom": "Dupont", "prenom": "Marie",
+                 "email": "...", "telephone": "..." } ],
+  "espaces": [
+    { "type": "chambre", "nom": "Chambre 101", "prix": 80,
+      "bureau": true, "litDouble": false,
+      "reservations": [
+        { "client": "C001", "arrivee": "2026-12-20", "depart": "2026-12-23",
+          "nbPersonnes": 1,
+          "options": [ { "type": "petitDejeuner", "prix": 12 } ] } ] }
+  ]
+}
+\end{Verbatim}
+
+\begin{Verbatim}
+<hotel format="laoa23-hotel" version="1" nom="Hôtel LAOA23">
+  <clients>
+    <client id="C001" nom="Dupont" prenom="Marie" email="..." telephone="..."/>
+  </clients>
+  <espaces>
+    <espace type="chambre" nom="Chambre 101" prix="80" bureau="true" litDouble="false">
+      <reservation client="C001" arrivee="2026-12-20" depart="2026-12-23" nbPersonnes="1">
+        <option type="petitDejeuner" prix="12"/>
+      </reservation>
+    </espace>
+  </espaces>
+</hotel>
+\end{Verbatim}
+
+Types d'espace : \code{chambre}, \code{suite}, \code{piece}. Types d'option : \code{petitDejeuner}, \code{parking},
+\code{piscinePrivee}, \code{navette} (avec \code{nbTrajets}).
+
+En cas d'erreur (fichier mal formé, règle métier violée, client inconnu\ldots), l'import s'arrête, l'hôtel actuel n'est pas
+modifié et le message indique l'élément fautif, par exemple :
+\emph{Espace \no~2 «~Suite royale~», réservation \no~1 : «~Suite royale~» demande un séjour minimum de 2 nuits.}
+Pour le XML, le numéro de ligne est ajouté. Le message est dans la langue de l'interface.
+
+% =============================================================================
+\section{Règles métier}
+% =============================================================================
+\begin{tabularx}{\linewidth}{@{}X >{\small}X@{}}
+\toprule
+\textbf{Règle} & \textbf{Où elle est appliquée} \\
+\midrule
+Période $[\text{arrivée},\text{départ}[$ ; deux réservations d'un même espace ne se chevauchent pas & \code{Espace::estLibre}, \code{Reservation::chevauche} \\
+Nombre de personnes $\leq$ capacité de l'espace & \code{Espace::peutAccueillir} \\
+Suite : séjour minimum de 2~nuits (constante \code{Suite::SEJOUR\_MINIMUM}) & \code{Espace::sejourMinimum} (virtuelle), message dans \code{Hotel} \\
+Suite : prix par nuit = prix + supplément de service ; chambres $\leq$ pièces & \code{Suite} \\
+Pièce privatisable : louée à la journée, pas d'options & \code{PiecePrivatisable} \\
+Espace ou client ayant des réservations : suppression refusée & \code{Hotel} \\
+Montant d'une réservation = séjour + options & \code{Reservation::montantTotal} \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\small Le séjour minimum de la suite (2~nuits) est un choix de l'équipe, faute de valeur imposée dans le sujet ;
+il se change en une ligne.\normalsize
+
+% =============================================================================
+\section{Vérifications effectuées}
+% =============================================================================
+Les vérifications ci-dessous ont été faites sous Linux, sans écran (plateforme Qt «~offscreen~»), avec des
+programmes de test jetables \textbf{qui ne font pas partie du dépôt}.
+
+\begin{tabularx}{\linewidth}{@{}X >{\raggedright\arraybackslash}p{3.3cm}@{}}
+\toprule
+\textbf{Vérification} & \textbf{Résultat} \\
+\midrule
+Compilation avec Qt~6.4.2 et Qt~6.12.1, g++, options \code{-Wall -Wextra} & 0 avertissement \\
+Modèle \code{Hotel} contrôlé par \code{QAbstractItemModelTester} & aucune erreur \\
+Règles de réservation (chevauchement, capacité, séjour minimum, montants) & tous les cas passent \\
+Interface complète pilotée par programme (vrais formulaires : ajout, modification, suppression) & tous les cas passent \\
+Import / export JSON et XML : aller-retour, JSON \fleche{} XML \fleche{} JSON, 17~fichiers erronés (hôtel inchangé après échec) & tous les cas passent \\
+Recherche, tri, suppression sous filtre actif, modification de client, validateurs, délégué & tous les cas passent \\
+\textbf{Langues :} passage français \fleche{} anglais \fleche{} français à chaud (boutons, menus, onglets, en-têtes, titre, arbre, pluriels, montants), formulaires, messages de refus et d'import en anglais, choix mémorisé, fichier exporté identique dans les deux langues & tous les cas passent (Qt~6.12.1 et Qt~6.4.2) \\
+Détecteurs de mémoire et de comportement indéfini (ASan, UBSan) sur ces tests & aucune alerte \\
+Fichier \code{.ts} : 243 textes, aucune entrée «~non terminé~», mêmes marqueurs \code{\%1}, \code{\%n} dans la source et la traduction & vérifié par script \\
+Doxygen & 0 avertissement \\
+\bottomrule
+\end{tabularx}
+
+\begin{attention}[Ce qui n'a pas pu être vérifié ici]
+\begin{itemize}
+  \item Les boîtes de dialogue de fichiers (\code{QFileDialog}) ne se pilotent pas sans écran : les méthodes d'ouverture et
+    d'enregistrement ont été testées directement, pas la boîte elle-même.
+  \item Le comportement à la souris sur une vraie session graphique, et la compilation sur les machines de l'école
+    (versions de Qt et de CMake, présence de \emph{Linguist Tools}) sont à contrôler sur place.
+  \item Les traductions anglaises ont été rédigées pour ce projet et relues par script (marqueurs, entrées vides),
+    pas par un locuteur natif.
+\end{itemize}
+\end{attention}
+
+% =============================================================================
+\section{Limites connues et pistes}
+% =============================================================================
+\begin{tabularx}{\linewidth}{@{}X X@{}}
+\toprule
+\textbf{Limite} & \textbf{Piste} \\
+\midrule
+Pas de panneau de détails séparé : l'édition directe dans l'arbre ne couvre que le nom et le prix d'un espace. & Ajouter un panneau à droite avec des champs éditables selon le type. \\
+Aucun avertissement de fermeture si des modifications ne sont pas enregistrées. & Suivre un indicateur «~modifié~» et le tester dans \code{closeEvent}. \\
+Les noms des données de démonstration sont traduits au chargement mais les données elles-mêmes ne suivent pas un changement de langue ultérieur. & Acceptable : ce sont des données de l'utilisateur. \\
+Deux langues seulement. & Ajouter un \code{.ts} (voir section~\ref{sec:langues}). \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

@@ -5,14 +5,16 @@
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 #include <QVBoxLayout>
 
 #include "client.h"
 
-DialogClient::DialogClient(QWidget* parent)
+DialogClient::DialogClient(QWidget* parent, const Client* aModifier)
     : QDialog(parent)
 {
-    setWindowTitle(tr("Nouveau client"));
+    setWindowTitle(aModifier ? tr("Modifier le client") : tr("Nouveau client"));
     setMinimumWidth(380);
 
     editId = new QLineEdit;
@@ -26,6 +28,27 @@ DialogClient::DialogClient(QWidget* parent)
     editEmail->setObjectName("editEmail");
     editTelephone = new QLineEdit;
     editTelephone->setObjectName("editTelephone");
+
+    // Validateurs : la saisie impossible est refusée dès la frappe.
+    //  - identifiant et e-mail : pas d'espace ;
+    //  - nom et prénom : pas de chiffre (les tirets et apostrophes restent permis) ;
+    //  - téléphone : chiffres, espaces et + ( ) . -
+    editId->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("\\S*")), editId));
+    editEmail->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("\\S*")), editEmail));
+    editNom->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("[^0-9]*")), editNom));
+    editPrenom->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("[^0-9]*")), editPrenom));
+    editTelephone->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("[0-9 +().\\-]*")), editTelephone));
+    editTelephone->setPlaceholderText(tr("ex. 06 12 34 56 78"));
+
+    if (aModifier) {   // mode modification : champs préremplis, identifiant verrouillé
+        editId->setText(aModifier->getIdClient());
+        editId->setReadOnly(true);
+        editId->setToolTip(tr("L'identifiant ne peut pas être modifié."));
+        editNom->setText(aModifier->getNom());
+        editPrenom->setText(aModifier->getPrenom());
+        editEmail->setText(aModifier->getEmail());
+        editTelephone->setText(aModifier->getTelephone());
+    }
 
     auto* formulaire = new QFormLayout;
     formulaire->addRow(tr("Identifiant * :"), editId);
@@ -58,6 +81,11 @@ Client* DialogClient::creerClient() const
                       editPrenom->text().trimmed(), editEmail->text().trimmed(),
                       editTelephone->text().trimmed());
 }
+
+QString DialogClient::nom() const { return editNom->text().trimmed(); }
+QString DialogClient::prenom() const { return editPrenom->text().trimmed(); }
+QString DialogClient::email() const { return editEmail->text().trimmed(); }
+QString DialogClient::telephone() const { return editTelephone->text().trimmed(); }
 
 void DialogClient::afficherErreur(const QString &texte)
 {

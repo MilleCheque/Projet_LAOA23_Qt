@@ -104,6 +104,16 @@
          </layout>
         </item>
         <item>
+         <widget class="QLineEdit" name="champRecherche">
+          <property name="placeholderText">
+           <string>Rechercher : nom ou type d'espace, client, date (ex. 12/2026)…</string>
+          </property>
+          <property name="clearButtonEnabled">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QTreeView" name="vueHotel"/>
         </item>
        </layout>
@@ -119,6 +129,16 @@
            <widget class="QPushButton" name="boutonAjouterClient">
             <property name="text">
              <string>Nouveau client…</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="boutonModifierClient">
+            <property name="toolTip">
+             <string>Sélectionnez un client (double-clic possible)</string>
+            </property>
+            <property name="text">
+             <string>Modifier le client…</string>
             </property>
            </widget>
           </item>
@@ -169,16 +189,89 @@
     <property name="title">
      <string>&amp;Fichier</string>
     </property>
+    <addaction name="actionNouveau"/>
+    <addaction name="actionOuvrir"/>
+    <addaction name="actionEnregistrer"/>
+    <addaction name="actionEnregistrerSous"/>
+    <addaction name="separator"/>
     <addaction name="actionDonneesDemo"/>
     <addaction name="separator"/>
     <addaction name="actionQuitter"/>
    </widget>
+   <widget class="QMenu" name="menuLangue">
+    <property name="title">
+     <string>&amp;Langue</string>
+    </property>
+    <addaction name="actionFrancais"/>
+    <addaction name="actionAnglais"/>
+   </widget>
    <addaction name="menuFichier"/>
+   <addaction name="menuLangue"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
+  <action name="actionNouveau">
+   <property name="text">
+    <string>&amp;Nouvel hôtel vide</string>
+   </property>
+   <property name="toolTip">
+    <string>Vide l'hôtel actuel</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+N</string>
+   </property>
+  </action>
+  <action name="actionOuvrir">
+   <property name="text">
+    <string>&amp;Ouvrir…</string>
+   </property>
+   <property name="toolTip">
+    <string>Ouvre un fichier .json ou .xml</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+O</string>
+   </property>
+  </action>
+  <action name="actionEnregistrer">
+   <property name="text">
+    <string>&amp;Enregistrer</string>
+   </property>
+   <property name="toolTip">
+    <string>Enregistre dans le fichier ouvert</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+S</string>
+   </property>
+  </action>
+  <action name="actionEnregistrerSous">
+   <property name="text">
+    <string>Enregistrer &amp;sous…</string>
+   </property>
+   <property name="toolTip">
+    <string>Enregistre en .json ou .xml</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Shift+S</string>
+   </property>
+  </action>
   <action name="actionDonneesDemo">
    <property name="text">
     <string>Charger des données de démonstration</string>
+   </property>
+  </action>
+  <action name="actionFrancais">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string notr="true">Français</string>
+   </property>
+  </action>
+  <action name="actionAnglais">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string notr="true">English</string>
    </property>
   </action>
   <action name="actionQuitter">

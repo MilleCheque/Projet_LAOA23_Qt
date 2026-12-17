@@ -1,6 +1,10 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include <QActionGroup>
+#include <QEvent>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QShortcut>
@@ -13,10 +17,14 @@
 #include "dialogespace.h"
 #include "dialogoption.h"
 #include "dialogreservation.h"
+#include "delegueespace.h"
 #include "espace.h"
+#include "filtrehotel.h"
 #include "hotel.h"
+#include "langue.h"
 #include "navette.h"
 #include "option.h"
+#include "persistance.h"
 #include "parking.h"
 #include "petitdejeuner.h"
 #include "piecePrivatisable.h"
@@ -38,13 +46,21 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , hotel(new Hotel(tr("Hôtel LAOA23"), this))
+    , filtre(new FiltreHotel(this))
 {
     ui->setupUi(this);
-    setWindowTitle(tr("Gestion hôtelière – %1").arg(hotel->getNom()));
+    majTitre();
 
     // --- Arbre : directement branché sur le modèle Hotel -------------------
     QTreeView* arbre = ui->vueHotel;
-    arbre->setModel(hotel);
+    // Hotel -> FiltreHotel (recherche + tri) -> vue. Les index de la vue sont ceux du
+    // filtre : pour retrouver un élément du modèle, il faut les convertir (mapToSource).
+    filtre->setSourceModel(hotel);
+    arbre->setModel(filtre);
+    arbre->setItemDelegate(new DelegueEspace(arbre));   // édition en place du nom et du prix
+    arbre->setSortingEnabled(true);                      // clic sur un en-tête = trier
+    arbre->header()->setSortIndicatorClearable(true);    // 3e clic = ordre d'origine
+    arbre->sortByColumn(-1, Qt::AscendingOrder);         // au départ : ordre d'origine
     arbre->setSelectionMode(QAbstractItemView::ExtendedSelection);   // Ctrl / Maj pour plusieurs
     arbre->setSelectionBehavior(QAbstractItemView::SelectRows);
     arbre->setAlternatingRowColors(true);
@@ -59,8 +75,7 @@ MainWindow::MainWindow(QWidget *parent)
     // --- Tableau des clients -----------------------------------------------
     QTableWidget* table = ui->tableClients;
     table->setColumnCount(6);
-    table->setHorizontalHeaderLabels({tr("Identifiant"), tr("Nom"), tr("Prénom"),
-                                      tr("E-mail"), tr("Téléphone"), tr("Réservations")});
+    traduireTableauClients();
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -79,9 +94,31 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->boutonDeplier, &QPushButton::clicked, arbre, &QTreeView::expandAll);
     connect(ui->boutonReplier, &QPushButton::clicked, arbre, &QTreeView::collapseAll);
     connect(ui->boutonAjouterClient, &QPushButton::clicked, this, &MainWindow::ajouterClient);
+    connect(ui->boutonModifierClient, &QPushButton::clicked, this, &MainWindow::modifierClient);
+    connect(ui->tableClients, &QTableWidget::itemDoubleClicked, this, &MainWindow::modifierClient);
     connect(ui->boutonSupprimerClient, &QPushButton::clicked, this, &MainWindow::supprimerClient);
+    connect(ui->champRecherche, &QLineEdit::textChanged, this, [this](const QString &texte) {
+        filtre->setMotif(texte);
+        if (!texte.trimmed().isEmpty())
+            ui->vueHotel->expandAll();   // les résultats sont visibles sans dérouler à la main
+    });
+    connect(ui->actionNouveau, &QAction::triggered, this, &MainWindow::nouvelHotel);
+    connect(ui->actionOuvrir, &QAction::triggered, this, &MainWindow::ouvrir);
+    connect(ui->actionEnregistrer, &QAction::triggered, this, &MainWindow::enregistrer);
+    connect(ui->actionEnregistrerSous, &QAction::triggered, this, &MainWindow::enregistrerSous);
     connect(ui->actionDonneesDemo, &QAction::triggered, this, &MainWindow::chargerDemo);
     connect(ui->actionQuitter, &QAction::triggered, this, &QWidget::close);
+
+    // Menu Langue : deux actions cochables, une seule active à la fois.
+    groupeLangues = new QActionGroup(this);
+    groupeLangues->setExclusive(true);
+    groupeLangues->addAction(ui->actionFrancais);
+    groupeLangues->addAction(ui->actionAnglais);
+    ui->actionFrancais->setData(QStringLiteral("fr"));
+    ui->actionAnglais->setData(QStringLiteral("en"));
+    ui->actionAnglais->setEnabled(Langue::anglaisDisponible());   // grisé si la traduction n'est pas embarquée
+    (Langue::codeCourant() == QLatin1String("en") ? ui->actionAnglais : ui->actionFrancais)->setChecked(true);
+    connect(groupeLangues, &QActionGroup::triggered, this, &MainWindow::langueChoisie);
 
     // Touche Suppr dans l'arbre = supprimer la sélection.
     auto* raccourciSuppr = new QShortcut(QKeySequence::Delete, arbre);
@@ -90,7 +127,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Double-clic sur une réservation = la modifier.
     connect(arbre, &QTreeView::doubleClicked, this, [this](const QModelIndex &index) {
-        if (dynamic_cast<Reservation*>(static_cast<Noeud*>(index.internalPointer())))
+        const QModelIndex source = filtre->mapToSource(index);   // index du modèle Hotel
+        if (dynamic_cast<Reservation*>(static_cast<Noeud*>(source.internalPointer())))
             modifierReservation();
     });
 
@@ -100,7 +138,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Une insertion sous un parent : on le déplie pour voir le nouvel élément.
     connect(hotel, &QAbstractItemModel::rowsInserted, this, [this, arbre](const QModelIndex &parent) {
         if (parent.isValid())
-            arbre->expand(parent);
+            arbre->expand(filtre->mapFromSource(parent));
         majBoutons();
         rafraichirClients();   // le nombre de réservations d'un client a changé
     });
@@ -114,7 +152,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     rafraichirClients();
     majBoutons();
-    statusBar()->showMessage(tr("Prêt. Menu Fichier → « Charger des données de démonstration » pour un exemple."));
+    statusBar()->showMessage(tr("Prêt. Menu Fichier → « Ouvrir… » ou « Charger des données de démonstration »."));
 }
 
 MainWindow::~MainWindow()
@@ -133,7 +171,7 @@ QList<Noeud*> MainWindow::noeudsSelectionnes() const
     QList<Noeud*> noeuds;
     const QModelIndexList lignes = ui->vueHotel->selectionModel()->selectedRows(0);
     for (const QModelIndex &idx : lignes)
-        noeuds.append(static_cast<Noeud*>(idx.internalPointer()));
+        noeuds.append(static_cast<Noeud*>(filtre->mapToSource(idx).internalPointer()));
     return noeuds;
 }
 
@@ -159,6 +197,7 @@ void MainWindow::majBoutons()
     ui->boutonModifierReservation->setEnabled(r != nullptr);
     ui->boutonAjouterOption->setEnabled(r && r->getEspace() && r->getEspace()->accepteOptions());
     ui->boutonSupprimer->setEnabled(!noeudsSelectionnes().isEmpty());
+    ui->boutonModifierClient->setEnabled(!ui->tableClients->selectedItems().isEmpty());
     ui->boutonSupprimerClient->setEnabled(!ui->tableClients->selectedItems().isEmpty());
 }
 
@@ -196,8 +235,9 @@ void MainWindow::nouvelleReservation()
         dernierMessage.clear();
         if (hotel->ajouterReservation(e, r)) {
             // Sélectionne la nouvelle réservation (dernier enfant de son espace).
+            ui->champRecherche->clear();   // un filtre actif pourrait masquer la nouvelle ligne
             const QModelIndex idxEspace = hotel->index(hotel->getEspaces().indexOf(e), 0);
-            ui->vueHotel->setCurrentIndex(hotel->index(e->nbEnfants() - 1, 0, idxEspace));
+            ui->vueHotel->setCurrentIndex(filtre->mapFromSource(hotel->index(e->nbEnfants() - 1, 0, idxEspace)));
             statusBar()->showMessage(tr("Réservation ajoutée : %1.").arg(r->getClient()->nomComplet()), 5000);
             return;
         }
@@ -253,8 +293,12 @@ void MainWindow::supprimerSelection()
     if (reponse != QMessageBox::Yes)
         return;
 
+    QModelIndexList indexModele;   // Hotel attend SES index, pas ceux du filtre
+    for (const QModelIndex &idx : lignes)
+        indexModele.append(filtre->mapToSource(idx));
+
     dernierMessage.clear();
-    if (!hotel->supprimerElements(lignes)) {
+    if (!hotel->supprimerElements(indexModele)) {
         // Au moins un élément refusé (ex. espace qui a encore des réservations).
         QMessageBox::warning(this, tr("Suppression incomplète"),
                              dernierMessage.isEmpty() ? tr("Certains éléments n'ont pas pu être supprimés.")
@@ -282,6 +326,37 @@ void MainWindow::ajouterClient()
         }
         delete c;
         dlg.afficherErreur(dernierMessage);   // ex. identifiant déjà utilisé
+    }
+}
+
+Client* MainWindow::clientSelectionne() const
+{
+    const QList<QTableWidgetItem*> selection = ui->tableClients->selectedItems();
+    if (selection.isEmpty())
+        return nullptr;
+    // L'identifiant (colonne 0) de la ligne sélectionnée retrouve le client.
+    const QString id = ui->tableClients->item(selection.first()->row(), COL_ID)->text();
+    for (Client* c : hotel->getClients()) {
+        if (c->getIdClient() == id)
+            return c;
+    }
+    return nullptr;
+}
+
+void MainWindow::modifierClient()
+{
+    Client* c = clientSelectionne();
+    if (!c)
+        return;
+    DialogClient dlg(this, c);   // mode modification : champs préremplis
+    while (dlg.exec() == QDialog::Accepted) {
+        dernierMessage.clear();
+        if (hotel->modifierClient(c, dlg.nom(), dlg.prenom(), dlg.email(), dlg.telephone())) {
+            rafraichirClients();
+            statusBar()->showMessage(tr("Client « %1 » modifié.").arg(c->nomComplet()), 5000);
+            return;
+        }
+        dlg.afficherErreur(dernierMessage);
     }
 }
 
@@ -350,6 +425,159 @@ void MainWindow::rafraichirClients()
  * calculées à partir d'aujourd'hui. Passe par les méthodes de Hotel : toutes
  * les règles sont donc appliquées, comme pour une saisie à la main.
  */
+// ===========================================================================
+// Menu Fichier : nouveau, ouvrir, enregistrer (JSON / XML)
+// ===========================================================================
+
+void MainWindow::traduireTableauClients()
+{
+    ui->tableClients->setHorizontalHeaderLabels({tr("Identifiant"), tr("Nom"), tr("Prénom"),
+                                                 tr("E-mail"), tr("Téléphone"), tr("Réservations")});
+}
+
+// Qt envoie QEvent::LanguageChange à chaque fenêtre quand un traducteur est installé
+// ou retiré (voir Langue::appliquer).
+void MainWindow::changeEvent(QEvent *e)
+{
+    if (e->type() == QEvent::LanguageChange)
+        retraduire();
+    QMainWindow::changeEvent(e);
+}
+
+void MainWindow::retraduire()
+{
+    ui->retranslateUi(this);     // boutons, menus, onglets, info-bulles du .ui
+    traduireTableauClients();    // en-têtes construits dans le code
+    hotel->retraduire();         // en-têtes et textes de l'arbre
+    statusBar()->clearMessage(); // un ancien message serait resté dans l'autre langue
+    majTitre();
+    majBoutons();
+}
+
+void MainWindow::langueChoisie(QAction *action)
+{
+    changerLangue(action->data().toString());
+}
+
+bool MainWindow::changerLangue(const QString &code)
+{
+    if (!Langue::appliquer(code)) {
+        // Refus (traduction absente) : on remet la coche sur la langue réellement active.
+        (Langue::codeCourant() == QLatin1String("en") ? ui->actionAnglais : ui->actionFrancais)->setChecked(true);
+        return false;
+    }
+    (code == QLatin1String("en") ? ui->actionAnglais : ui->actionFrancais)->setChecked(true);
+    Langue::memoriser(code);
+    return true;
+}
+
+void MainWindow::majTitre()
+{
+    QString titre = tr("Gestion hôtelière – %1").arg(hotel->getNom());
+    if (!fichierCourant.isEmpty())
+        titre += QStringLiteral(" [%1]").arg(QFileInfo(fichierCourant).fileName());
+    setWindowTitle(titre);
+}
+
+// Après un remplacement complet du contenu : le tableau des clients n'est pas
+// branché sur le modèle, il faut donc le reconstruire à la main.
+void MainWindow::apresChargement()
+{
+    ui->vueHotel->expandAll();
+    rafraichirClients();
+    majBoutons();
+    majTitre();
+}
+
+bool MainWindow::confirmerRemplacement()
+{
+    if (hotel->getEspaces().isEmpty() && hotel->getClients().isEmpty())
+        return true;   // rien à perdre
+    const auto reponse = QMessageBox::question(
+        this, tr("Remplacer l'hôtel actuel ?"),
+        tr("Le contenu actuel (espaces, clients, réservations) sera remplacé.\n"
+           "Les modifications non enregistrées seront perdues. Continuer ?"),
+        QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+    return reponse == QMessageBox::Yes;
+}
+
+void MainWindow::nouvelHotel()
+{
+    if (!confirmerRemplacement())
+        return;
+    hotel->vider();
+    fichierCourant.clear();
+    apresChargement();
+    statusBar()->showMessage(tr("Hôtel vidé."), 6000);
+}
+
+bool MainWindow::ouvrirFichier(const QString &chemin)
+{
+    QString erreur;
+    if (!Persistance::ouvrir(*hotel, chemin, &erreur)) {
+        QMessageBox::warning(this, tr("Ouverture impossible"),
+                             tr("Le fichier « %1 » n'a pas pu être chargé.\n"
+                                "L'hôtel actuel n'a pas été modifié.\n\n%2")
+                                 .arg(QFileInfo(chemin).fileName(), erreur));
+        return false;
+    }
+    fichierCourant = chemin;
+    apresChargement();
+    statusBar()->showMessage(tr("« %1 » chargé : %2 espace(s), %3 client(s), %4 réservation(s).")
+                                 .arg(QFileInfo(chemin).fileName())
+                                 .arg(hotel->getEspaces().size())
+                                 .arg(hotel->getClients().size())
+                                 .arg(hotel->getReservations().size()), 8000);
+    return true;
+}
+
+bool MainWindow::enregistrerVers(const QString &chemin)
+{
+    QString erreur;
+    if (!Persistance::enregistrer(*hotel, chemin, &erreur)) {
+        QMessageBox::warning(this, tr("Enregistrement impossible"), erreur);
+        return false;
+    }
+    fichierCourant = chemin;
+    majTitre();
+    statusBar()->showMessage(tr("Enregistré dans « %1 ».").arg(QFileInfo(chemin).fileName()), 6000);
+    return true;
+}
+
+void MainWindow::ouvrir()
+{
+    if (!confirmerRemplacement())
+        return;
+    const QString chemin = QFileDialog::getOpenFileName(
+        this, tr("Ouvrir un hôtel"), fichierCourant,
+        tr("Hôtels (*.json *.xml);;Fichiers JSON (*.json);;Fichiers XML (*.xml)"));
+    if (!chemin.isEmpty())
+        ouvrirFichier(chemin);
+}
+
+void MainWindow::enregistrer()
+{
+    if (fichierCourant.isEmpty())
+        enregistrerSous();   // pas encore de fichier : on le demande
+    else
+        enregistrerVers(fichierCourant);
+}
+
+void MainWindow::enregistrerSous()
+{
+    QString filtre;
+    QString chemin = QFileDialog::getSaveFileName(
+        this, tr("Enregistrer l'hôtel"), fichierCourant,
+        tr("Fichiers JSON (*.json);;Fichiers XML (*.xml)"), &filtre);
+    if (chemin.isEmpty())
+        return;
+    // Sans extension saisie, on ajoute celle du filtre choisi (JSON par défaut).
+    const QString ext = QFileInfo(chemin).suffix().toLower();
+    if (ext != QLatin1String("json") && ext != QLatin1String("xml"))
+        chemin += filtre.contains(QLatin1String("*.xml")) ? QStringLiteral(".xml") : QStringLiteral(".json");
+    enregistrerVers(chemin);
+}
+
 void MainWindow::chargerDemo()
 {
     if (!hotel->getEspaces().isEmpty() || !hotel->getClients().isEmpty()) {

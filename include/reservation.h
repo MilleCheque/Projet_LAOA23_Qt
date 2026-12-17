@@ -14,6 +14,7 @@ class Client;
 class Option;
 
 /**
+ * @author Hicham, Daouda
  * @brief Classe concrète Reservation
  *
  * Fait la liaison entre un Client et un Espace sur une période donnée.

@@ -8,6 +8,7 @@
 #include "types.h"   // inclusion complète : Specificite est utilisée par valeur dans QList
 
 /**
+ * @author Hicham, Daouda
  * @brief Classe concrète Suite
  *
  * Espace réservé à la nuit, qui accepte les options (comme une chambre).
@@ -16,8 +17,9 @@
  *
  * Règles du diagramme :
  *  - nbChambres <= nbPieces (à vérifier dans le .cpp : constructeur et setPieces()) ;
- *  - séjour minimum : ne se vérifie PAS ici mais lors de la validation d'une
- *    réservation (Hotel::ajouterReservation / modifierReservation).
+ *  - séjour minimum de SEJOUR_MINIMUM nuits : sejourMinimum() redéfinit celle
+ *    d'Espace ; la règle est contrôlée par Espace::peutAccueillir, donc par
+ *    Hotel::ajouterReservation / modifierReservation.
  */
 class Suite : public Espace
 {
@@ -53,6 +55,10 @@ public:
      * (prix + supplementService) * nbNuits.
      */
     double prixSejour(int nbNuits) const override;
+
+    /// Durée minimale d'un séjour en suite (valeur choisie : 2 nuits, à changer ici si besoin).
+    static constexpr int SEJOUR_MINIMUM = 2;
+    int sejourMinimum() const override;
 
     // accepteOptions() n'est pas redéfinie : la version d'Espace (true) convient.
 

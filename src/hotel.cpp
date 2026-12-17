@@ -95,7 +95,9 @@ void notifierArbre(Hotel* h, const Noeud* n)
 
 QString formatMontant(double valeur)
 {
-    return QLocale(QLocale::French).toString(valeur, 'f', 2) + QStringLiteral(" €");
+    //: Nom de la locale (ex. fr_FR, en_US) qui sert à écrire les montants : « 1 278,00 € » en français, « 1,278.00 € » en anglais.
+    const QLocale locale(QCoreApplication::translate("Hotel", "fr_FR"));
+    return locale.toString(valeur, 'f', 2) + QStringLiteral(" €");
 }
 
 QString nomAtout(Specificite s)
@@ -181,6 +183,9 @@ QString erreurCreneau(const Espace* e, const QDate &arrivee, const QDate &depart
         return QCoreApplication::translate("Hotel", "Dates invalides.");
     if (arrivee >= depart)
         return QCoreApplication::translate("Hotel", "La date de départ doit être après la date d'arrivée.");
+    if (arrivee.daysTo(depart) < e->sejourMinimum())
+        return QCoreApplication::translate("Hotel", "« %1 » demande un séjour minimum de %2 nuits.")
+                   .arg(e->getNom()).arg(e->sejourMinimum());
     if (nbPersonnes < 1)
         return QCoreApplication::translate("Hotel", "Il faut au moins une personne.");
     if (nbPersonnes > e->capacite())
@@ -211,6 +216,43 @@ Hotel::~Hotel()
     espaces.clear();
     qDeleteAll(clients);
     clients.clear();
+}
+
+// Détruit tout le contenu, dans le même ordre que le destructeur.
+void Hotel::vider()
+{
+    beginResetModel();
+    qDeleteAll(reservations);
+    reservations.clear();
+    qDeleteAll(espaces);
+    espaces.clear();
+    qDeleteAll(clients);
+    clients.clear();
+    endResetModel();
+}
+
+// Prend possession du contenu de « autre » après avoir détruit le nôtre.
+// Les pointeurs entre objets (réservation -> espace, client) restent valables :
+// seuls les propriétaires changent.
+void Hotel::remplacerContenuPar(Hotel &autre)
+{
+    if (&autre == this)
+        return;
+
+    beginResetModel();
+    qDeleteAll(reservations);
+    qDeleteAll(espaces);
+    qDeleteAll(clients);
+
+    nom = autre.nom;
+    espaces = autre.espaces;
+    clients = autre.clients;
+    reservations = autre.reservations;
+
+    autre.espaces.clear();
+    autre.clients.clear();
+    autre.reservations.clear();
+    endResetModel();
 }
 
 // ===========================================================================
@@ -270,6 +312,29 @@ QVariant Hotel::data(const QModelIndex &index, int role) const
 
     if (role == Qt::TextAlignmentRole)
         return int((colonne == COL_MONTANT ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter);
+    // Qt::UserRole : valeur utilisée pour TRIER (nombres et dates, pas les textes
+    // formatés : « 1 278,00 € » ne se trie pas comme un nombre).
+    if (role == Qt::UserRole) {
+        const Noeud* n = static_cast<const Noeud*>(index.internalPointer());
+        if (const auto* e = dynamic_cast<const Espace*>(n)) {
+            if (colonne == COL_ELEMENT) return e->getNom();
+            if (colonne == COL_DETAILS) return detailsEspace(e);
+            return e->getPrix();
+        }
+        if (const auto* r = dynamic_cast<const Reservation*>(n)) {
+            if (colonne == COL_ELEMENT) return r->getClient() ? r->getClient()->nomComplet() : QString();
+            if (colonne == COL_DETAILS) return r->getArrivee();      // ordre chronologique
+            return r->montantTotal();
+        }
+        if (const auto* o = dynamic_cast<const Option*>(n)) {
+            const auto* r = dynamic_cast<const Reservation*>(o->parent());
+            if (colonne == COL_ELEMENT) return libelleOption(o);
+            if (colonne == COL_DETAILS) return o->getPrix();
+            return r ? o->montant(r->nbNuits(), r->getNbPersonnes()) : 0.0;
+        }
+        return QVariant();
+    }
+
     if (role != Qt::DisplayRole && role != Qt::EditRole)
         return QVariant();
 
@@ -291,7 +356,10 @@ QVariant Hotel::data(const QModelIndex &index, int role) const
         case COL_ELEMENT:
             return r->getClient() ? r->getClient()->nomComplet() : QStringLiteral("—");
         case COL_DETAILS:
-            return QCoreApplication::translate("Hotel", "du %1 au %2 · %n nuit(s) · %3 pers.", nullptr, r->nbNuits())
+            // Pièce privatisable : louée à la journée -> « jour(s) » ; sinon « nuit(s) ».
+            return (dynamic_cast<const PiecePrivatisable*>(r->getEspace())
+                        ? QCoreApplication::translate("Hotel", "du %1 au %2 · %n jour(s) · %3 pers.", nullptr, r->nbNuits())
+                        : QCoreApplication::translate("Hotel", "du %1 au %2 · %n nuit(s) · %3 pers.", nullptr, r->nbNuits()))
                 .arg(r->getArrivee().toString(QStringLiteral("dd/MM/yyyy")),
                      r->getDepart().toString(QStringLiteral("dd/MM/yyyy")))
                 .arg(r->getNbPersonnes());
@@ -365,6 +433,14 @@ Qt::ItemFlags Hotel::flags(const QModelIndex &index) const
     if (e && (index.column() == COL_ELEMENT || index.column() == COL_MONTANT))
         f |= Qt::ItemIsEditable;
     return f;
+}
+
+void Hotel::retraduire()
+{
+    // Les textes affichés dépendent de la langue : on prévient les vues pour qu'elles les relisent.
+    Q_EMIT headerDataChanged(Qt::Horizontal, 0, NB_COLONNES - 1);
+    for (Espace* e : std::as_const(espaces))
+        notifierArbre(this, e);
 }
 
 QVariant Hotel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -447,6 +523,24 @@ bool Hotel::supprimerClient(Client* c)
  * ici : aucune durée n'est définie. À ajouter dans cette méthode et dans
  * modifierReservation() le jour où la valeur est fixée.
  */
+bool Hotel::modifierClient(Client* c, const QString &nom, const QString &prenom,
+                           const QString &email, const QString &telephone)
+{
+    if (!c || !clients.contains(c))
+        return false;
+    if (nom.trimmed().isEmpty()) {
+        Q_EMIT message(tr("Le nom du client ne peut pas être vide."));
+        return false;
+    }
+    c->setNom(nom.trimmed());
+    c->setPrenom(prenom.trimmed());
+    c->setEmail(email.trimmed());
+    c->setTelephone(telephone.trimmed());
+    for (Reservation* r : c->getReservations())
+        notifier(this, r);   // le nom du client est affiché dans l'arbre
+    return true;
+}
+
 bool Hotel::ajouterReservation(Espace* e, Reservation* r)
 {
     if (!e || !r || !espaces.contains(e) || r->getEspace() != e) {

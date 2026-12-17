@@ -3,6 +3,7 @@
 
 /**
  * @file types.h
+ * @author Hicham, Daouda
  * @brief Énumérations partagées par les classes d'espaces.
  *
  * Ce fichier ne contient AUCUNE classe : uniquement deux énumérations.

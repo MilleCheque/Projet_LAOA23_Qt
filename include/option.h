@@ -18,7 +18,7 @@ class Option : public Noeud {
     virtual double montant(int nbNuits, int nbPers) const = 0;
 
     int nbEnfants() const override {return 0;}
-    Noeud* enfant(int i) const override {return nullptr;}
+    Noeud* enfant(int /*i*/) const override {return nullptr;}
     double getPrix() const;
     void setPrix(double);
 };

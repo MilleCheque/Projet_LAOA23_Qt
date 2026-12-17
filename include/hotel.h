@@ -49,11 +49,37 @@ class Hotel : public QAbstractItemModel {
     bool ajouterEspace(Espace* e);
     bool ajouterClient(Client* c);
     bool supprimerClient(Client* c); // refusé si le client a une réservation
+    /**
+     * Modifie les coordonnées d'un client (l'identifiant, qui sert de clé, ne change pas).
+     * Refusé (avec un message) si le nom est vide. Les vues de l'arbre sont prévenues,
+     * car le nom du client est affiché sur ses réservations.
+     */
+    bool modifierClient(Client* c, const QString &nom, const QString &prenom,
+                        const QString &email, const QString &telephone);
     bool ajouterReservation(Espace* e, Reservation* r);
     bool modifierReservation(Reservation* r, const QDate &arrivee, const QDate &depart, int nbPersonnes);
     bool ajouterOption(Reservation* r, Option* o);
     bool supprimerElement(const QModelIndex &index);
     bool supprimerElements(const QModelIndexList &indexes); // sélection multiple
+
+    /// À appeler après un changement de langue : les en-têtes et tous les textes de l'arbre
+    /// (libellés, détails, montants) sont relus par les vues. Ne modifie aucune donnée.
+    void retraduire();
+
+    /**
+     * Vide complètement l'hôtel (espaces, clients, réservations, options).
+     * Les vues sont prévenues par un reset du modèle.
+     */
+    void vider();
+
+    /**
+     * Remplace tout le contenu de cet hôtel par celui de « autre » (nom,
+     * espaces, clients, réservations). « autre » est laissé vide : il n'est plus
+     * propriétaire de rien. Sert à l'import de fichier « tout ou rien » :
+     * on construit d'abord un hôtel temporaire, et on ne le transfère ici
+     * que s'il est entièrement valide.
+     */
+    void remplacerContenuPar(Hotel &autre);
 
     QString getNom() const;
     void setNom(const QString &nom);

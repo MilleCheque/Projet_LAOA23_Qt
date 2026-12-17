@@ -32,6 +32,11 @@ int Suite::capacite() const
     return capaciteMax;
 }
 
+int Suite::sejourMinimum() const
+{
+    return SEJOUR_MINIMUM;
+}
+
 // (prix + supplément de service) par nuit. À adapter ici si la règle change.
 double Suite::prixSejour(int nbNuits) const
 {

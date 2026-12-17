@@ -1,0 +1,158 @@
+{
+    "clients": [
+        {
+            "email": "marie.dupont@example.fr",
+            "id": "C001",
+            "nom": "Dupont",
+            "prenom": "Marie",
+            "telephone": "06 12 34 56 78"
+        },
+        {
+            "email": "paul.martin@example.fr",
+            "id": "C002",
+            "nom": "Martin",
+            "prenom": "Paul",
+            "telephone": "06 98 76 54 32"
+        },
+        {
+            "email": "lea.bernard@example.fr",
+            "id": "C003",
+            "nom": "Bernard",
+            "prenom": "Léa",
+            "telephone": "07 11 22 33 44"
+        }
+    ],
+    "espaces": [
+        {
+            "bureau": true,
+            "litDouble": false,
+            "nom": "Chambre 101",
+            "prix": 80,
+            "reservations": [
+                {
+                    "arrivee": "2026-12-20",
+                    "client": "C001",
+                    "depart": "2026-12-23",
+                    "nbPersonnes": 1,
+                    "options": [
+                        {
+                            "prix": 12,
+                            "type": "petitDejeuner"
+                        },
+                        {
+                            "prix": 8,
+                            "type": "parking"
+                        }
+                    ]
+                },
+                {
+                    "arrivee": "2026-12-23",
+                    "client": "C002",
+                    "depart": "2026-12-25",
+                    "nbPersonnes": 1,
+                    "options": [
+                    ]
+                }
+            ],
+            "type": "chambre"
+        },
+        {
+            "bureau": false,
+            "litDouble": true,
+            "nom": "Chambre 102",
+            "prix": 85,
+            "reservations": [
+            ],
+            "type": "chambre"
+        },
+        {
+            "bureau": true,
+            "litDouble": true,
+            "nom": "Chambre 103",
+            "prix": 90,
+            "reservations": [
+            ],
+            "type": "chambre"
+        },
+        {
+            "atouts": [
+                "piano",
+                "balcon",
+                "salon"
+            ],
+            "capaciteMax": 4,
+            "nbChambres": 2,
+            "nbPieces": 3,
+            "nom": "Suite royale",
+            "prix": 300,
+            "reservations": [
+                {
+                    "arrivee": "2026-12-28",
+                    "client": "C003",
+                    "depart": "2026-12-31",
+                    "nbPersonnes": 3,
+                    "options": [
+                        {
+                            "prix": 12,
+                            "type": "petitDejeuner"
+                        },
+                        {
+                            "prix": 30,
+                            "type": "piscinePrivee"
+                        },
+                        {
+                            "nbTrajets": 2,
+                            "prix": 15,
+                            "type": "navette"
+                        }
+                    ]
+                }
+            ],
+            "supplementService": 50,
+            "type": "suite"
+        },
+        {
+            "atouts": [
+                "terrasse"
+            ],
+            "capaciteAccueil": 80,
+            "nom": "Salle des fêtes",
+            "prix": 800,
+            "reservations": [
+                {
+                    "arrivee": "2027-01-09",
+                    "client": "C002",
+                    "depart": "2027-01-10",
+                    "nbPersonnes": 60,
+                    "options": [
+                    ]
+                }
+            ],
+            "type": "piece",
+            "typePiece": "salleDeFetes"
+        },
+        {
+            "atouts": [
+                "piscineIntegree"
+            ],
+            "capaciteAccueil": 15,
+            "nom": "Piscine",
+            "prix": 150,
+            "reservations": [
+                {
+                    "arrivee": "2026-12-21",
+                    "client": "C001",
+                    "depart": "2026-12-22",
+                    "nbPersonnes": 10,
+                    "options": [
+                    ]
+                }
+            ],
+            "type": "piece",
+            "typePiece": "piscine"
+        }
+    ],
+    "format": "laoa23-hotel",
+    "nom": "Hôtel LAOA23",
+    "version": 1
+}

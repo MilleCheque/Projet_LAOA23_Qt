@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hotel format="laoa23-hotel" version="1" nom="Hôtel LAOA23">
+  <clients>
+    <client id="C001" nom="Dupont" prenom="Marie" email="marie.dupont@example.fr" telephone="06 12 34 56 78"/>
+    <client id="C002" nom="Martin" prenom="Paul" email="paul.martin@example.fr" telephone="06 98 76 54 32"/>
+    <client id="C003" nom="Bernard" prenom="Léa" email="lea.bernard@example.fr" telephone="07 11 22 33 44"/>
+  </clients>
+  <espaces>
+    <espace type="chambre" nom="Chambre 101" prix="80" bureau="true" litDouble="false">
+      <reservation client="C001" arrivee="2026-12-20" depart="2026-12-23" nbPersonnes="1">
+        <option type="petitDejeuner" prix="12"/>
+        <option type="parking" prix="8"/>
+      </reservation>
+      <reservation client="C002" arrivee="2026-12-23" depart="2026-12-25" nbPersonnes="1"/>
+    </espace>
+    <espace type="chambre" nom="Chambre 102" prix="85" bureau="false" litDouble="true"/>
+    <espace type="chambre" nom="Chambre 103" prix="90" bureau="true" litDouble="true"/>
+    <espace type="suite" nom="Suite royale" prix="300" capaciteMax="4" nbPieces="3" nbChambres="2" supplementService="50">
+      <atout>piano</atout>
+      <atout>balcon</atout>
+      <atout>salon</atout>
+      <reservation client="C003" arrivee="2026-12-28" depart="2026-12-31" nbPersonnes="3">
+        <option type="petitDejeuner" prix="12"/>
+        <option type="piscinePrivee" prix="30"/>
+        <option type="navette" prix="15" nbTrajets="2"/>
+      </reservation>
+    </espace>
+    <espace type="piece" nom="Salle des fêtes" prix="800" typePiece="salleDeFetes" capaciteAccueil="80">
+      <atout>terrasse</atout>
+      <reservation client="C002" arrivee="2027-01-09" depart="2027-01-10" nbPersonnes="60"/>
+    </espace>
+    <espace type="piece" nom="Piscine" prix="150" typePiece="piscine" capaciteAccueil="15">
+      <atout>piscineIntegree</atout>
+      <reservation client="C001" arrivee="2026-12-21" depart="2026-12-22" nbPersonnes="10"/>
+    </espace>
+  </espaces>
+</hotel>

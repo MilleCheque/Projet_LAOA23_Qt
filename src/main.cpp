@@ -1,22 +1,21 @@
 #include "mainwindow.h"
+#include "langue.h"
 
 #include <QApplication>
-#include <QLocale>
-#include <QTranslator>
 
 int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
-    QTranslator translator;
-    const QStringList uiLanguages = QLocale::system().uiLanguages();
-    for (const QString &locale : uiLanguages) {
-        const QString baseName = "Projet_LAOA23_Qt_" + QLocale(locale).name();
-        if (translator.load(":/i18n/" + baseName)) {
-            a.installTranslator(&translator);
-            break;
-        }
-    }
+    // Nom utilisé par QSettings pour mémoriser la langue choisie (menu Langue).
+    QCoreApplication::setOrganizationName(QStringLiteral("LAOA23"));
+    QCoreApplication::setApplicationName(QStringLiteral("Projet_LAOA23_Qt"));
+
+    // Langue de départ : choix mémorisé, sinon langue du système. Doit précéder la
+    // création de la fenêtre pour que tous les textes soient directement dans la bonne langue.
+    if (!Langue::appliquer(Langue::codeInitial()))
+        Langue::appliquer(QStringLiteral("fr"));
+
     MainWindow w;
     w.show();
     return a.exec();

@@ -8,6 +8,7 @@ class QLabel;
 class Client;
 
 /**
+ * @author Hicham, Daouda
  * @brief Boîte de dialogue de saisie d'un nouveau client.
  *
  * Utilisation (voir MainWindow::ajouterClient) :
@@ -26,7 +27,18 @@ class DialogClient : public QDialog
     Q_OBJECT
 
 public:
-    explicit DialogClient(QWidget* parent = nullptr);
+    /**
+     * @param parent     fenêtre parente
+     * @param aModifier  si non nul : mode « modification » (champs préremplis, identifiant
+     *                   verrouillé car il sert de clé). Sinon : mode « nouveau client ».
+     */
+    explicit DialogClient(QWidget* parent = nullptr, const Client* aModifier = nullptr);
+
+    // Valeurs saisies (pour le mode modification : l'identifiant ne change pas).
+    QString nom() const;
+    QString prenom() const;
+    QString email() const;
+    QString telephone() const;
 
     /// Crée un Client avec les valeurs saisies. L'appelant en devient propriétaire.
     Client* creerClient() const;

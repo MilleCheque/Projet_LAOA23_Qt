@@ -14,7 +14,7 @@ class Navette : public Option {
     int nbTrajets;
   public :
     Navette(double prix, int nbTrajets, Noeud* parent = nullptr) : Option(prix, parent), nbTrajets(nbTrajets) {}
-    double montant(int nbNuits, int nbPers) const override {return prix * nbTrajets;}
+    double montant(int /*nbNuits*/, int /*nbPers*/) const override {return prix * nbTrajets;}
 
     int getNbTrajets() const;
     void setNbTrajets(int);

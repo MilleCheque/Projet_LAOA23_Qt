@@ -29,6 +29,8 @@ public:
     Noeud* enfant(int) const override;
     virtual int capacite() const = 0 ;
     virtual bool accepteOptions() const;
+    /// Durée minimale d'un séjour, en nuits (ou en jours). 1 par défaut ; Suite redéfinit (2).
+    virtual int sejourMinimum() const;
     virtual double prixSejour(int nbNuits) const;
     virtual bool estLibre(const QDate &arrivee, const QDate &depart, const Reservation* ignoree = nullptr) const;
     virtual bool peutAccueillir(const QDate &arrivee, const QDate &depart, int nbPersonnes, const Reservation* ignoree = nullptr) const;

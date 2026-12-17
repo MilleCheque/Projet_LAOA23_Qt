@@ -1,0 +1,28 @@
+# Doxyfile du projet LAOA23 (Gestion hôtelière, Qt).
+# Génération :  doxygen Doxyfile      -> documentation HTML dans doc/html/index.html
+PROJECT_NAME           = "Gestion hôtelière (LAOA23)"
+PROJECT_BRIEF          = "Projet Qt : espaces, clients, réservations, options"
+OUTPUT_DIRECTORY       = doc
+OUTPUT_LANGUAGE        = English
+INPUT                  = include src README.md
+FILE_PATTERNS          = *.h *.cpp *.md
+USE_MDFILE_AS_MAINPAGE = README.md
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+OPTIMIZE_OUTPUT_FOR_C  = NO
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = YES
+SOURCE_BROWSER         = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+CALL_GRAPH             = NO
+DOT_IMAGE_FORMAT       = svg
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+QUIET                  = YES
