@@ -1,4 +1,3 @@
-
 #ifndef CLIENT_H
 #define CLIENT_H
 
@@ -7,41 +6,48 @@
 
 class Reservation;
 
+/**
+ * @brief Classe concrète Client
+ * @author Daouda
+ */
 class Client
 {
 private:
-    QString nomUtilisateur;
+    QString idClient;
     QString nom;
     QString prenom;
-    QString motDePasseHashe;
-    QString adresseMail;
+    QString email;
+    QString telephone;
 
     QList<Reservation*> reservations;
 
 public:
     Client();
-    Client(QString nomUtilisateur, QString nom,
-           QString prenom, QString motDePasse,
-           QString adresseMail);
+    Client(const QString& idClient, const QString& nom,
+           const QString& prenom, const QString& email,
+           const QString& telephone);
 
-    QString getNomUtilisateur() const;
+    QString nomComplet() const;
+
+    // Getters
+    QString getIdClient() const;
     QString getNom() const;
     QString getPrenom() const;
-    QString getMotDePasseHashe() const;
-    QString getAdresseMail() const;
-
+    QString getEmail() const;
+    QString getTelephone() const;
     QList<Reservation*> getReservations() const;
     int getNombreReservations() const;
 
-    void setNom(QString nom);
-    void setPrenom(QString prenom);
-    void setAdresseMail(QString mail);
+    // Setters
+    void setIdClient(const QString& id);
+    void setNom(const QString& nom);
+    void setPrenom(const QString& prenom);
+    void setEmail(const QString& email);
+    void setTelephone(const QString& telephone);
 
+    // Gestion des réservations
     void ajouterReservation(Reservation* reservation);
     void supprimerReservation(Reservation* reservation);
-
-    void definirMotDePasse(QString motDePasse);
-    bool verifierMotDePasse(QString motDePasse) const;
 };
 
-#endif
+#endif // CLIENT_H
