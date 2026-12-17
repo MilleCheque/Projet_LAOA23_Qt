@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.19)
 project(Projet_LAOA23_Qt LANGUAGES CXX)
 
 # Qt 6.5 minimum (qt_generate_deploy_app_script avec OUTPUT_SCRIPT en a besoin).
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets LinguistTools)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
 
 # Active automatiquement moc (AUTOMOC), uic (AUTOUIC) et rcc (AUTORCC).
 qt_standard_project_setup()
@@ -24,6 +24,14 @@ qt_add_executable(Projet_LAOA23_Qt
     src/mainwindow.cpp
     src/mainwindow.ui
     include/mainwindow.h
+    src/dialogespace.cpp
+    include/dialogespace.h
+    src/dialogclient.cpp
+    include/dialogclient.h
+    src/dialogreservation.cpp
+    include/dialogreservation.h
+    src/dialogoption.cpp
+    include/dialogoption.h
 
     # --- Base de données ---
     src/database.cpp
@@ -65,14 +73,6 @@ qt_add_executable(Projet_LAOA23_Qt
 # Permet d'écrire #include "espace.h" depuis n'importe quel fichier,
 # sans préciser le dossier include/.
 target_include_directories(Projet_LAOA23_Qt PRIVATE include)
-
-# ---------------------------------------------------------------------------
-# Traductions
-# ---------------------------------------------------------------------------
-qt_add_translations(
-    TARGETS Projet_LAOA23_Qt
-    TS_FILES Projet_LAOA23_Qt_fr_FR.ts
-)
 
 target_link_libraries(Projet_LAOA23_Qt
     PRIVATE

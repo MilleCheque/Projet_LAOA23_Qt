@@ -1,5 +1,5 @@
 #include "espace.h"
-#include "reservation.h"
+#include "reservation.h"   // inclusion complète : on appelle chevauche() et on convertit Reservation* en Noeud*
 
 /**
  * Partie commune à tous les espaces (chambre, suite, pièce privatisable).

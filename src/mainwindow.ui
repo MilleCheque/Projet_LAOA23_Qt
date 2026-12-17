@@ -6,25 +6,189 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>1100</width>
+    <height>680</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Gestion hôtelière</string>
   </property>
-  <widget class="QWidget" name="centralwidget"/>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="layoutCentral">
+    <item>
+     <widget class="QTabWidget" name="onglets">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="ongletHotel">
+       <attribute name="title">
+        <string>Espaces et réservations</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="layoutHotel">
+        <item>
+         <layout class="QHBoxLayout" name="layoutBoutonsHotel">
+          <item>
+           <widget class="QPushButton" name="boutonAjouterEspace">
+            <property name="text">
+             <string>Nouvel espace…</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="boutonNouvelleReservation">
+            <property name="toolTip">
+             <string>Demande au moins un espace et un client</string>
+            </property>
+            <property name="text">
+             <string>Nouvelle réservation…</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="boutonModifierReservation">
+            <property name="toolTip">
+             <string>Sélectionnez une réservation (double-clic possible)</string>
+            </property>
+            <property name="text">
+             <string>Modifier la réservation…</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="boutonAjouterOption">
+            <property name="toolTip">
+             <string>Sélectionnez une réservation de chambre ou de suite</string>
+            </property>
+            <property name="text">
+             <string>Ajouter une option…</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="boutonSupprimer">
+            <property name="toolTip">
+             <string>Supprime la sélection (touche Suppr)</string>
+            </property>
+            <property name="text">
+             <string>Supprimer la sélection</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="espaceurHotel">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="boutonDeplier">
+            <property name="text">
+             <string>Tout déplier</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="boutonReplier">
+            <property name="text">
+             <string>Tout replier</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTreeView" name="vueHotel"/>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="ongletClients">
+       <attribute name="title">
+        <string>Clients</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="layoutClients">
+        <item>
+         <layout class="QHBoxLayout" name="layoutBoutonsClients">
+          <item>
+           <widget class="QPushButton" name="boutonAjouterClient">
+            <property name="text">
+             <string>Nouveau client…</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="boutonSupprimerClient">
+            <property name="toolTip">
+             <string>Refusé si le client a des réservations</string>
+            </property>
+            <property name="text">
+             <string>Supprimer le client</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="espaceurClients">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="tableClients"/>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
   <widget class="QMenuBar" name="menubar">
    <property name="geometry">
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>800</width>
+     <width>1100</width>
      <height>23</height>
     </rect>
    </property>
+   <widget class="QMenu" name="menuFichier">
+    <property name="title">
+     <string>&amp;Fichier</string>
+    </property>
+    <addaction name="actionDonneesDemo"/>
+    <addaction name="separator"/>
+    <addaction name="actionQuitter"/>
+   </widget>
+   <addaction name="menuFichier"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
+  <action name="actionDonneesDemo">
+   <property name="text">
+    <string>Charger des données de démonstration</string>
+   </property>
+  </action>
+  <action name="actionQuitter">
+   <property name="text">
+    <string>&amp;Quitter</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Q</string>
+   </property>
+  </action>
  </widget>
  <resources/>
  <connections/>
